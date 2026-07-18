@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revolution Portrait Gallery</title>
+<style>
+/* ============================================================
+   REVOLUTION PORTRAIT GALLERY — Unit 2 Standalone App (Pattern B)
+   Union Blue palette. No storage. Self-contained.
+   ============================================================ */
+:root{
+  --paper:#F5F7FA;
+  --white:#FFFFFF;
+  --navy:#1B2A4A;
+  --navy-deep:#10203C;
+  --steel:#2E74B5;
+  --crimson:#B23A48;
+  --gold:#C9A227;
+  --green:#2F7D4F;
+  --ink:#22283A;
+  --slate:#5B6770;
+  --line:#D7DEE8;
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --sans:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:linear-gradient(180deg,#1B2A4A,#10203C) fixed;
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:17px;
+  line-height:1.55;
+  -webkit-text-size-adjust:100%;
+  min-height:100vh;
+}
+h1,h2,h3{font-family:var(--serif);line-height:1.15;margin:0}
+button{font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+/* ---------- Header ---------- */
+header.top{
+  background:linear-gradient(135deg,rgba(27,42,74,.94),rgba(16,32,60,.9)),
+             #12213c url('assets/hero.webp') center 30%/cover no-repeat;
+  color:#fff;
+  border-bottom:3px solid var(--gold);
+}
+.top .wrap{padding:26px 16px 22px}
+.eyebrow{
+  font-family:var(--sans);font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;font-size:12px;color:var(--gold);margin:0 0 6px
+}
+header.top h1{font-size:32px;color:#fff}
+header.top p.sub{margin:9px 0 0;color:#C7D2E4;max-width:64ch;font-size:16px}
+.top-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:18px}
+.progress-pill{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.28);
+  border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:700;letter-spacing:.02em}
+.progress-pill.done{background:var(--gold);color:#3a2e05;border-color:var(--gold)}
+.mode-toggle{margin-left:auto;display:flex;gap:8px}
+.btn{border:0;border-radius:11px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer;
+  transition:transform .12s ease,filter .12s ease}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn-gold{background:var(--gold);color:#3a2e05}
+.btn-gold:hover{filter:brightness(1.06)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5)}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.btn-steel{background:var(--steel);color:#fff}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* ---------- Legend ---------- */
+.legend{
+  display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:12px;
+  padding:12px 16px;margin:18px 0;font-size:14.5px;color:#C7D2E4
+}
+.legend b{color:#fff}
+.legend .dot{display:inline-block;width:13px;height:13px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 0 4px rgba(201,162,39,.28);vertical-align:-1px;margin-right:7px}
+
+/* ---------- Gallery grid ---------- */
+.gallery{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:22px 14px;
+  margin:6px 0 34px;
+}
+@media(min-width:560px){.gallery{grid-template-columns:repeat(3,1fr);gap:24px 18px}}
+@media(min-width:800px){.gallery{grid-template-columns:repeat(4,1fr);gap:26px 20px}}
+@media(min-width:1040px){.gallery{grid-template-columns:repeat(5,1fr)}}
+
+.frame{background:none;border:0;cursor:pointer;padding:0;display:flex;flex-direction:column;
+  align-items:center;gap:9px;color:#fff}
+.frame:focus-visible{outline:3px solid var(--steel);outline-offset:4px;border-radius:10px}
+.frame-inner{position:relative;width:100%;aspect-ratio:3/4;border-radius:3px;
+  background:linear-gradient(160deg,#0d1930,#182946);
+  box-shadow:0 6px 18px rgba(0,0,0,.5);
+  overflow:hidden;transition:transform .28s cubic-bezier(.2,.8,.3,1),box-shadow .28s ease}
+.frame-inner img{width:100%;height:100%;object-fit:cover;display:block;
+  filter:saturate(.94) brightness(.97);transition:filter .28s ease}
+.frame:hover .frame-inner,.frame:focus-visible .frame-inner,.frame.waking .frame-inner{
+  transform:translateY(-6px) scale(1.035);
+  box-shadow:0 0 0 5px rgba(46,116,181,.45),0 14px 28px rgba(0,0,0,.55)}
+.frame:hover .frame-inner img,.frame:focus-visible .frame-inner img,.frame.waking .frame-inner img{
+  filter:saturate(1.05) brightness(1.05)}
+.frame-inner .sheen{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,rgba(255,255,255,.14),transparent 60%);
+  pointer-events:none;opacity:0;transition:opacity .28s ease}
+.frame:hover .sheen,.frame:focus-visible .sheen,.frame.waking .sheen{opacity:1}
+.frame .seal{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;
+  background:var(--steel);color:#fff;display:none;align-items:center;justify-content:center;
+  font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.35);border:2px solid #fff;z-index:2}
+.frame.met .seal{display:flex}
+.nameplate{font-size:13px;font-weight:700;text-align:center;line-height:1.25;color:#E8ECF4;
+  max-width:96%;font-family:var(--serif)}
+
+/* challenge-mode guess feedback flashes */
+.frame-inner.guess-right{animation:guessRight .7s ease}
+.frame-inner.guess-wrong{animation:guessWrong .5s ease}
+@keyframes guessRight{0%{box-shadow:0 0 0 0 rgba(47,125,79,0)}30%{box-shadow:0 0 0 8px rgba(47,125,79,.55)}100%{box-shadow:0 0 0 6px rgba(47,125,79,.35)}}
+@keyframes guessWrong{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,0)}40%{transform:translate(5px,0)}60%{transform:translate(-4px,0)}80%{transform:translate(3px,0)}}
+.frame-inner.guess-right{box-shadow:0 0 0 6px rgba(47,125,79,.55)}
+.frame-inner.guess-wrong{box-shadow:0 0 0 6px rgba(178,58,72,.55)}
+
+/* ---------- Challenge panel ("Who Am I?") ---------- */
+.challenge{display:none;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);
+  border-radius:16px;padding:20px 20px 22px;margin:0 0 26px;color:#fff}
+.challenge.on{display:block}
+.ch-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
+.ch-round{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.ch-scoreline{font-size:13px;color:#C7D2E4}
+.ch-bar{height:7px;background:rgba(255,255,255,.16);border-radius:5px;overflow:hidden;margin:0 0 16px}
+.ch-bar span{display:block;height:100%;background:var(--gold);transition:width .4s ease}
+.ch-cluebox{background:rgba(0,0,0,.22);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;
+  padding:14px 16px;margin-bottom:10px}
+.ch-clue{font-family:var(--serif);font-size:19px;font-style:italic;margin:0;color:#fff}
+.ch-hint{font-size:13.5px;color:#C7D2E4;margin:0}
+.ch-feedback{margin-top:12px;border-radius:10px;padding:11px 14px;font-size:14.5px;display:none}
+.ch-feedback.show{display:block;animation:pop2 .2s ease}
+.ch-feedback.good{background:rgba(47,125,79,.22);border:1px solid rgba(47,125,79,.5);color:#bdeccb}
+.ch-feedback.bad{background:rgba(178,58,72,.18);border:1px solid rgba(178,58,72,.45);color:#f3c7cc}
+@keyframes pop2{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.ch-results{text-align:center;padding:6px 4px;color:#fff}
+.ch-results h3{font-size:24px;color:#fff;margin-bottom:4px}
+.ch-results .score{font-size:16px;color:#C7D2E4;margin-bottom:14px}
+.ch-breakdown{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:18px}
+.ch-breakdown div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+  border-radius:10px;padding:9px 14px;font-size:13.5px;min-width:110px}
+.ch-breakdown b{display:block;font-size:20px;font-family:var(--serif);color:var(--gold)}
+.ch-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ---------- Footer ---------- */
+footer.foot{background:var(--navy);color:#B9C5DA;text-align:center;font-size:13px;
+  padding:20px 16px;margin-top:0;border-top:3px solid var(--gold)}
+footer.foot .teks{color:#8ea3c4;font-size:12px;margin-top:5px}
+
+/* ============================================================
+   MODAL — the wakened portrait card
+   ============================================================ */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+  background:rgba(6,11,22,.86);padding:18px}
+.modal.open{display:flex}
+.modal-inner{background:var(--white);border-radius:18px;overflow:hidden;width:100%;max-width:880px;
+  max-height:94vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.5);
+  animation:wake .38s cubic-bezier(.2,.9,.3,1) both}
+@keyframes wake{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+.m-head{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:14px 18px;flex:none}
+.m-head h3{font-size:19px;flex:1;min-width:0}
+.m-close{background:rgba(255,255,255,.13);border:0;color:#fff;width:36px;height:36px;border-radius:9px;
+  font-size:20px;cursor:pointer;flex:none}
+.m-close:hover{background:rgba(255,255,255,.24)}
+.m-close:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.m-body{display:flex;flex-direction:column;overflow:hidden;flex:1;min-height:0}
+@media(min-width:680px){.m-body{flex-direction:row}}
+
+.m-portrait{position:relative;background:#0a1428;flex:none;aspect-ratio:3/4;width:100%;max-height:38vh}
+@media(min-width:680px){.m-portrait{width:38%;max-height:none;align-self:stretch;aspect-ratio:auto}}
+.m-portrait img{width:100%;height:100%;object-fit:cover;display:block}
+
+.card{flex:1;min-height:0;overflow-y:auto;padding:20px 22px 26px}
+.card .kicker{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);margin-top:0}
+.card h4{font-family:var(--serif);font-size:15px;color:var(--navy);margin:16px 0 4px}
+.card p{margin:2px 0 0;font-size:15.5px}
+.card .role-line{font-size:16.5px;font-weight:600;color:var(--ink)}
+
+/* the quote-flip — signature interaction */
+.quote-flip{margin:8px 0 2px;perspective:1000px}
+.qf-btn{width:100%;text-align:left;background:none;border:0;padding:0;cursor:pointer;display:block}
+.qf-btn:focus-visible{outline:3px solid var(--steel);outline-offset:3px;border-radius:10px}
+.qf-card{position:relative;min-height:76px;transition:transform .5s cubic-bezier(.3,.8,.3,1);
+  transform-style:preserve-3d}
+.qf-btn.flipped .qf-card{transform:rotateY(180deg)}
+.qf-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:0 10px 10px 0;
+  padding:12px 14px;display:flex;flex-direction:column;justify-content:center}
+.qf-front{border-left:4px solid var(--gold);background:#fbf8ee;color:#3d3416;
+  font-family:var(--serif);font-size:16.5px;font-style:italic}
+.qf-back{border-left:4px solid var(--steel);background:#eaf1fb;color:#173a5e;
+  font-size:15.5px;font-weight:600;transform:rotateY(180deg)}
+.qf-tap{display:block;margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.03em;
+  text-transform:uppercase;font-style:normal;opacity:.75}
+.qf-attr{display:block;margin-top:5px;font-size:12.5px;font-weight:400;font-style:italic;opacity:.85}
+
+/* ============================================================
+   MONEY MOMENT — full-gallery completion overlay
+   ============================================================ */
+.money-overlay{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;
+  background:rgba(6,11,22,.92);padding:20px;text-align:center}
+.money-overlay.open{display:flex}
+.money-inner{max-width:560px;color:#fff;animation:wake .5s cubic-bezier(.2,.9,.3,1) both}
+.money-inner .star{font-size:40px;color:var(--gold)}
+.money-inner h2{font-size:26px;margin:10px 0 12px;color:#fff}
+.money-inner p{font-size:17px;color:#E8ECF4;line-height:1.5}
+.money-inner .btn{margin-top:20px}
+
+/* ============================================================
+   RESPONSIVE tweaks
+   ============================================================ */
+@media(max-width:520px){
+  header.top h1{font-size:26px}
+  .mode-toggle{margin-left:0;width:100%}
+  .mode-toggle .btn{flex:1}
+  .m-portrait{max-height:32vh}
+}
+@media(prefers-reduced-motion:reduce){
+  .frame-inner,.qf-card,.modal-inner,.money-inner{transition:none;animation:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Unit 2 &middot; The Revolutionary War &middot; Portrait Gallery</p>
+    <h1>Revolution Portrait Gallery</h1>
+    <p class="sub">Fourteen people who shaped American independence are hanging on this wall. Tap a frame to wake up the portrait and hear their story. Try &ldquo;Who Am I?&rdquo; when you&rsquo;re ready for a challenge.</p>
+    <div class="top-row">
+      <span class="progress-pill" id="progressPill">Portraits met: 0/14</span>
+      <div class="mode-toggle">
+        <button class="btn btn-gold" id="toggleChallenge">Who Am I? &nbsp;Play the clue game</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="legend" id="legend">
+    <span><span class="dot"></span><b>Tap a frame</b> to wake the portrait and open their card.</span>
+    <span>Tap the quote to flip it into plain words.</span>
+  </div>
+
+  <section class="challenge" id="challenge" aria-live="polite"></section>
+
+  <section class="gallery" id="gallery" aria-label="Fourteen portraits of Revolutionary-era people"></section>
+</main>
+
+<footer class="foot">
+  <div>Made for 8th Grade U.S. History</div>
+  <div class="teks">TEKS 8.4B, 8.20A, 8.22B, 8.23E &nbsp;&middot;&nbsp; Union Blue &middot; Unit 2 The Revolutionary War</div>
+</footer>
+
+<!-- ================= CARD MODAL ================= -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mName">
+  <div class="modal-inner" id="modalInner">
+    <div class="m-head">
+      <h3 id="mName"></h3>
+      <button class="m-close" id="mClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="m-body">
+      <div class="m-portrait"><img id="mImg" alt=""></div>
+      <div class="card" id="mCard"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MONEY MOMENT ================= -->
+<div class="money-overlay" id="moneyOverlay" role="dialog" aria-modal="true" aria-labelledby="moneyTitle">
+  <div class="money-inner">
+    <div class="star">&#9733;</div>
+    <h2 id="moneyTitle">Gallery Complete!</h2>
+    <p>Fourteen people. One revolution. Generals and writers, farmers and spies &mdash; it took <b>all</b> of them.</p>
+    <button class="btn btn-gold" id="moneyClose">Back to the gallery</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA — 14 TEKS-named Revolution figures
+   ============================================================ */
+const PEOPLE = [
+  { id:'washington', name:'George Washington',
+    role:'Commander of the whole Continental Army. People called him &ldquo;the indispensable man.&rdquo;',
+    quote:{ original:'Victory or Death', plain:'We win, or we lose everything.', attributed:false },
+    surprise:'He lost more battles than he won. His real skill was keeping his hungry, tired army together for eight long years &mdash; and striking back hard, like the freezing Christmas night he crossed the Delaware River to surprise the enemy.',
+    clues:[
+      'I lost more battles than I won during this war.',
+      'On a freezing Christmas night, I led my soldiers across an icy river to surprise the enemy.',
+      'I commanded the whole Continental Army, from start to finish.'
+    ],
+    img:'washington.webp', alt:'Painterly portrait of George Washington in a blue and buff Continental Army uniform.' },
+
+  { id:'jefferson', name:'Thomas Jefferson',
+    role:'He wrote the Declaration of Independence.',
+    quote:{ original:'All men are created equal', plain:'Nobody is born to rule over anyone else.', attributed:false },
+    surprise:'He was only 33 years old when he wrote it &mdash; Congress picked him because his sentences were so powerful. His first draft attacked the slave trade as a &ldquo;cruel war against human nature,&rdquo; but Congress cut that part out.',
+    clues:[
+      'Congress cut a part of my draft that attacked the slave trade.',
+      'I was only 33 years old when I wrote America&rsquo;s most famous document.',
+      'I wrote the words &ldquo;all men are created equal.&rdquo;'
+    ],
+    img:'jefferson.webp', alt:'Painterly portrait of a young Thomas Jefferson in a colonial-era coat.' },
+
+  { id:'franklin', name:'Benjamin Franklin',
+    role:'A diplomat in Paris. He helped win France as America&rsquo;s ally.',
+    quote:{ original:'We must all hang together, or&hellip; hang separately', plain:'Stick together or we&rsquo;re finished.', attributed:true },
+    surprise:'He played the part of a plain, wise gentleman from the New World to charm the French court. It worked: in 1778, France agreed to send the money, soldiers, and ships that helped America win the war.',
+    clues:[
+      'I acted like a plain, wise gentleman from the New World to charm a royal court.',
+      'My work helped convince France to send money, soldiers, and ships to help America.',
+      'I was America&rsquo;s diplomat in Paris during the Revolution.'
+    ],
+    img:'franklin.webp', alt:'Painterly portrait of Benjamin Franklin with spectacles and a plain brown coat.' },
+
+  { id:'john-adams', name:'John Adams',
+    role:'One of the loudest voices for independence in Congress. A lawyer and diplomat.',
+    quote:{ original:'Facts are stubborn things', plain:'You can&rsquo;t argue with what really happened.', attributed:false },
+    surprise:'He defended the British soldiers after the Boston Massacre &mdash; and won &mdash; to prove that Americans believed in fair trials, even for their enemies.',
+    clues:[
+      'I defended soldiers that most colonists wanted punished &mdash; and won the case.',
+      'I did this to prove that even enemies deserve a fair trial in America.',
+      'I was one of the loudest voices for independence in Congress.'
+    ],
+    img:'john-adams.webp', alt:'Painterly portrait of John Adams in a dark colonial coat and white cravat.' },
+
+  { id:'abigail-adams', name:'Abigail Adams',
+    role:'John Adams&rsquo;s sharpest advisor and one of the Revolution&rsquo;s great letter-writers.',
+    quote:{ original:'Remember the Ladies', plain:'When you write the new laws, don&rsquo;t forget women&rsquo;s rights.', attributed:false },
+    surprise:'She ran the family farm alone through the whole war, and warned that women &ldquo;will not hold ourselves bound by any laws in which we have no voice.&rdquo;',
+    clues:[
+      'I warned that women would not obey laws they had no voice in making.',
+      'I ran our family&rsquo;s farm by myself while my husband worked far away in Congress.',
+      'I wrote the famous line, &ldquo;Remember the Ladies.&rdquo;'
+    ],
+    img:'abigail-adams.webp', alt:'Painterly portrait of Abigail Adams in a modest linen cap and 1770s dress.' },
+
+  { id:'samuel-adams', name:'Samuel Adams',
+    role:'Boston&rsquo;s master organizer. He led the Sons of Liberty.',
+    quote:null,
+    surprise:'His Committees of Correspondence &mdash; a colonial news network of letters &mdash; turned thirteen separate colonies into one movement. A revolution run partly by mail.',
+    clues:[
+      'My network of writers turned thirteen separate colonies into one movement.',
+      'I helped organize Boston protests, including one involving a lot of tea.',
+      'I led a Boston group called the Sons of Liberty.'
+    ],
+    img:'samuel-adams.webp', alt:'Painterly portrait of Samuel Adams in a plain dark colonial coat.' },
+
+  { id:'warren', name:'Mercy Otis Warren',
+    role:'A playwright who used sharp humor to fight for independence, and later a historian.',
+    quote:null,
+    surprise:'She published plays mocking British officials at a time when women weren&rsquo;t supposed to write about politics &mdash; then wrote one of the first histories of the Revolution. Her brother James Otis coined &ldquo;taxation without representation is tyranny.&rdquo;',
+    clues:[
+      'I published plays that mocked British officials, even though women weren&rsquo;t supposed to write about politics.',
+      'My brother first said, &ldquo;taxation without representation is tyranny.&rdquo;',
+      'I later wrote one of the first history books about the American Revolution.'
+    ],
+    img:'warren.webp', alt:'Painterly portrait of Mercy Otis Warren seated at a writing desk with a quill.' },
+
+  { id:'henry', name:'Patrick Henry',
+    role:'Virginia&rsquo;s fiery public speaker.',
+    quote:{ original:'Give me liberty, or give me death!', plain:'I&rsquo;d rather die than live without freedom.', attributed:false },
+    surprise:'His speeches moved Virginia &mdash; the biggest colony &mdash; toward war, while many colonists still hoped for peace.',
+    clues:[
+      'My speeches pushed Virginia, the biggest colony, toward war.',
+      'Many people still hoped for peace with Britain when I gave my most famous speech.',
+      'I said, &ldquo;Give me liberty, or give me death!&rdquo;'
+    ],
+    img:'henry.webp', alt:'Painterly portrait of Patrick Henry mid-speech with one hand raised.' },
+
+  { id:'paine', name:'Thomas Paine',
+    role:'Author of Common Sense, a pamphlet that changed people&rsquo;s minds about independence.',
+    quote:{ original:'These are the times that try men&rsquo;s souls', plain:'This moment tests what we&rsquo;re made of.', attributed:false },
+    surprise:'Common Sense argued for independence in plain, everyday language and swept through the colonies. George Washington even had Paine&rsquo;s words read aloud to his freezing troops.',
+    clues:[
+      'My writing explained independence in plain, everyday language that regular people could understand.',
+      'George Washington had my words read aloud to his freezing soldiers.',
+      'I wrote a pamphlet called Common Sense.'
+    ],
+    img:'paine.webp', alt:'Painterly portrait of Thomas Paine holding a plain pamphlet.' },
+
+  { id:'attucks', name:'Crispus Attucks',
+    role:'A sailor of African and Native American descent. He was the first to fall at the Boston Massacre in 1770.',
+    quote:null,
+    surprise:'Many remember him as the first person to die for American independence &mdash; five years before the war even began.',
+    clues:[
+      'I died five years before the Revolutionary War officially began.',
+      'I was a sailor of African and Native American descent.',
+      'Many people call me the first person to die for American independence.'
+    ],
+    img:'attucks.webp', alt:'Painterly portrait of Crispus Attucks in a weathered dockworker’s coat.' },
+
+  { id:'cheswell', name:'Wentworth Cheswell',
+    role:'A New Hampshire town leader and Patriot messenger.',
+    quote:null,
+    surprise:'He made his own midnight ride from Boston, months before Paul Revere&rsquo;s famous ride &mdash; and his town kept electing him to office for the rest of his life, one of the earliest Black Americans chosen for public office.',
+    clues:[
+      'I rode through the night to warn the Patriots, months before a more famous rider did the same.',
+      'My town in New Hampshire kept electing me to office for the rest of my life.',
+      'I was one of the first Black Americans ever elected to public office.'
+    ],
+    img:'cheswell.webp', alt:'Painterly portrait of Wentworth Cheswell in a winter riding coat by lantern light.' },
+
+  { id:'armistead', name:'James Armistead',
+    role:'An enslaved Virginian who became a Patriot double agent.',
+    quote:null,
+    surprise:'Inside Cornwallis&rsquo;s camp, the British believed he was spying for them &mdash; his secret reports helped set the trap that won the Battle of Yorktown. He later petitioned for his freedom, with Lafayette&rsquo;s written support, and Virginia set him free. He then took the name James Armistead Lafayette.',
+    clues:[
+      'The British believed I was spying for them &mdash; but I was really working for the Patriots.',
+      'My secret reports helped set the trap that won the Battle of Yorktown.',
+      'I was enslaved during the war, and I later added &ldquo;Lafayette&rdquo; to my own name.'
+    ],
+    img:'armistead.webp', alt:'Painterly portrait of a composed young Black man, James Armistead, in plain 1780s clothing.' },
+
+  { id:'lafayette', name:'Marquis de Lafayette',
+    role:'A teenage French nobleman who became a Continental Army major general.',
+    quote:null,
+    surprise:'He sailed to America at just 19 years old and served without pay. He became like a son to Washington &mdash; and helped pull France all-in on the war.',
+    clues:[
+      'I sailed to America at only 19 years old and served without any pay.',
+      'General Washington treated me almost like a son.',
+      'I was a young French nobleman who became a Continental Army general.'
+    ],
+    img:'lafayette.webp', alt:'Painterly portrait of the young Marquis de Lafayette in a blue and white military uniform.' },
+
+  { id:'george3', name:'King George III',
+    role:'The King of Great Britain &mdash; the story&rsquo;s stubborn opponent.',
+    quote:{ original:'The colonies must submit', plain:'Obey, or be forced to.', attributed:false },
+    surprise:'He refused every compromise and hired thousands of Hessian soldiers to fight the colonists &mdash; convincing many undecided colonists that independence was the only way out.',
+    clues:[
+      'My refusal to compromise convinced many undecided colonists to choose independence.',
+      'I paid thousands of foreign soldiers to fight against the colonists.',
+      'I was the King of Great Britain during the whole Revolution.'
+    ],
+    img:'george3.webp', alt:'Painterly portrait of King George III in formal royal robes and regalia.' }
+];
+
+let state = { met: new Set(), mode: 'gallery' }; // memory only, no storage
+let moneyShown = false;
+
+/* ============================================================
+   BUILD THE GALLERY
+   ============================================================ */
+const galleryEl = document.getElementById('gallery');
+PEOPLE.forEach(p=>{
+  const btn = document.createElement('button');
+  btn.className = 'frame';
+  btn.dataset.id = p.id;
+  btn.setAttribute('aria-label', p.name + ' — wake the portrait');
+  btn.innerHTML = `
+    <span class="frame-inner">
+      <img src="assets/${p.img}" alt="${p.alt}">
+      <span class="sheen"></span>
+      <span class="seal" aria-hidden="true">&#10003;</span>
+    </span>
+    <span class="nameplate">${p.name}</span>`;
+  btn.addEventListener('click', ()=> onFrameClick(p.id, btn));
+  galleryEl.appendChild(btn);
+});
+
+function onFrameClick(id, btn){
+  if(state.mode === 'challenge'){
+    handleGuess(id, btn);
+  } else {
+    openCard(id, btn);
+  }
+}
+
+/* ============================================================
+   CARD MODAL
+   ============================================================ */
+const modal=document.getElementById('modal'),
+      modalInner=document.getElementById('modalInner'),
+      mImg=document.getElementById('mImg'),
+      mName=document.getElementById('mName'),
+      mCard=document.getElementById('mCard');
+let lastFocus=null;
+
+function buildCardHTML(p){
+  let html = `<div class="kicker">Role</div><p class="role-line">${p.role}</p>`;
+  if(p.quote){
+    html += `
+      <div class="kicker">Their words</div>
+      <div class="quote-flip">
+        <button class="qf-btn" type="button" aria-expanded="false">
+          <span class="qf-card">
+            <span class="qf-face qf-front">&ldquo;${p.quote.original}&rdquo;
+              ${p.quote.attributed?'<span class="qf-attr">(as the story goes)</span>':''}
+              <span class="qf-tap">Tap to read it in plain words</span></span>
+            <span class="qf-face qf-back">${p.quote.plain}
+              <span class="qf-tap">Tap to see the original</span></span>
+          </span>
+        </button>
+      </div>`;
+  }
+  html += `<div class="kicker">Surprise fact</div><p>${p.surprise}</p>`;
+  return html;
+}
+
+function openCard(id, btn){
+  const p = PEOPLE.find(x=>x.id===id);
+  lastFocus = btn;
+  btn.classList.add('waking');
+  setTimeout(()=>btn.classList.remove('waking'), 500);
+  mName.textContent = p.name;
+  mImg.src = 'assets/'+p.img;
+  mImg.alt = p.alt;
+  mCard.innerHTML = buildCardHTML(p);
+  const qf = mCard.querySelector('.qf-btn');
+  if(qf){
+    qf.addEventListener('click', ()=>{
+      const flipped = qf.classList.toggle('flipped');
+      qf.setAttribute('aria-expanded', flipped?'true':'false');
+    });
+  }
+  modal.classList.add('open');
+  document.body.style.overflow='hidden';
+  document.getElementById('mClose').focus();
+
+  if(!state.met.has(id)){
+    state.met.add(id);
+    btn.classList.add('met');
+    updateProgress();
+  }
+}
+
+function closeModal(){
+  modal.classList.remove('open');
+  document.body.style.overflow='';
+  if(lastFocus && lastFocus.focus) lastFocus.focus();
+}
+document.getElementById('mClose').addEventListener('click', closeModal);
+modal.addEventListener('click', e=>{ if(e.target===modal) closeModal(); });
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){
+    if(modal.classList.contains('open')) closeModal();
+    if(moneyOverlay.classList.contains('open')) closeMoney();
+  }
+});
+
+function updateProgress(){
+  const n = state.met.size;
+  const pill = document.getElementById('progressPill');
+  pill.textContent = `Portraits met: ${n}/14`;
+  if(n===14){
+    pill.classList.add('done');
+    pill.textContent = 'Gallery Complete! 14/14';
+    if(!moneyShown){ moneyShown = true; setTimeout(openMoney, 400); }
+  }
+}
+
+/* ============================================================
+   MONEY MOMENT
+   ============================================================ */
+const moneyOverlay=document.getElementById('moneyOverlay');
+function openMoney(){
+  moneyOverlay.classList.add('open');
+  document.body.style.overflow='hidden';
+  document.getElementById('moneyClose').focus();
+}
+function closeMoney(){
+  moneyOverlay.classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('moneyClose').addEventListener('click', closeMoney);
+moneyOverlay.addEventListener('click', e=>{ if(e.target===moneyOverlay) closeMoney(); });
+
+/* ============================================================
+   WHO AM I? — ungraded clue challenge
+   ============================================================ */
+const challengeEl = document.getElementById('challenge');
+const toggleBtn = document.getElementById('toggleChallenge');
+const legendEl = document.getElementById('legend');
+let run = null; // {order:[ids], idx, clueIdx, stats:{c1,c2,c3,missed}, accepting}
+
+function shuffledIds(){
+  const a = PEOPLE.map(p=>p.id);
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+toggleBtn.addEventListener('click', ()=>{
+  if(state.mode==='gallery'){
+    enterChallenge();
+  } else {
+    exitChallenge();
+  }
+});
+
+function enterChallenge(){
+  state.mode = 'challenge';
+  challengeEl.classList.add('on');
+  legendEl.style.display = 'none';
+  toggleBtn.textContent = 'Back to Gallery';
+  clearFrameFlashes();
+  startRun();
+}
+function exitChallenge(){
+  state.mode = 'gallery';
+  challengeEl.classList.remove('on');
+  legendEl.style.display = '';
+  toggleBtn.textContent = 'Who Am I?  Play the clue game';
+  clearFrameFlashes();
+  run = null;
+}
+
+function startRun(){
+  run = { order: shuffledIds().slice(0,10), idx:0, clueIdx:0,
+    stats:{c1:0,c2:0,c3:0,missed:0}, accepting:true };
+  renderRound();
+}
+
+function currentPerson(){ return PEOPLE.find(p=>p.id===run.order[run.idx]); }
+
+function renderRound(){
+  const p = currentPerson();
+  const pct = Math.round((run.idx/run.order.length)*100);
+  challengeEl.innerHTML = `
+    <div class="ch-top">
+      <span class="ch-round">Round ${run.idx+1} of ${run.order.length}</span>
+      <span class="ch-scoreline">Named on 1st clue: ${run.stats.c1} &middot; 2nd: ${run.stats.c2} &middot; 3rd: ${run.stats.c3} &middot; Not named: ${run.stats.missed}</span>
+    </div>
+    <div class="ch-bar"><span style="width:${pct}%"></span></div>
+    <div class="ch-cluebox"><p class="ch-clue" id="chClue">&ldquo;${p.clues[0]}&rdquo;</p></div>
+    <p class="ch-hint">Tap the portrait you think this is.</p>
+    <div class="ch-feedback" id="chFeedback"></div>`;
+  run.clueIdx = 0;
+  run.accepting = true;
+}
+
+function handleGuess(id, btn){
+  if(!run || !run.accepting) return;
+  const p = currentPerson();
+  const frameInner = btn.querySelector('.frame-inner');
+  if(id === p.id){
+    run.accepting = false;
+    frameInner.classList.add('guess-right');
+    run.stats['c'+(run.clueIdx+1)]++;
+    const fb = document.getElementById('chFeedback');
+    fb.className = 'ch-feedback show good';
+    fb.innerHTML = `<b>&#10003; That&rsquo;s ${p.name}!</b> &mdash; ${p.role}`;
+    setTimeout(()=>{ frameInner.classList.remove('guess-right'); advanceRound(); }, 1400);
+  } else {
+    frameInner.classList.add('guess-wrong');
+    setTimeout(()=>frameInner.classList.remove('guess-wrong'), 500);
+    if(run.clueIdx < 2){
+      run.clueIdx++;
+      document.getElementById('chClue').textContent = '“'+p.clues[run.clueIdx]+'”';
+      const fb = document.getElementById('chFeedback');
+      fb.className = 'ch-feedback show bad';
+      fb.innerHTML = `Not quite &mdash; here&rsquo;s another clue.`;
+    } else {
+      run.accepting = false;
+      run.stats.missed++;
+      const fb = document.getElementById('chFeedback');
+      fb.className = 'ch-feedback show bad';
+      fb.innerHTML = `<b>That was ${p.name}.</b> &mdash; ${p.role}`;
+      setTimeout(advanceRound, 1800);
+    }
+  }
+}
+
+function advanceRound(){
+  run.idx++;
+  if(run.idx >= run.order.length){ showChallengeResults(); }
+  else { renderRound(); }
+}
+
+function clearFrameFlashes(){
+  document.querySelectorAll('.frame-inner').forEach(f=>f.classList.remove('guess-right','guess-wrong'));
+}
+
+function showChallengeResults(){
+  const s = run.stats;
+  const named = s.c1+s.c2+s.c3;
+  challengeEl.innerHTML = `
+    <div class="ch-results">
+      <h3>Round Complete</h3>
+      <div class="score">You named <b>${named}</b> of ${run.order.length}.</div>
+      <div class="ch-breakdown">
+        <div><b>${s.c1}</b>1st clue</div>
+        <div><b>${s.c2}</b>2nd clue</div>
+        <div><b>${s.c3}</b>3rd clue</div>
+        <div><b>${s.missed}</b>Not named</div>
+      </div>
+      <div class="ch-actions">
+        <button class="btn btn-gold" id="playAgainBtn">Play again</button>
+        <button class="btn btn-ghost" id="backGalleryBtn">Back to gallery</button>
+      </div>
+    </div>`;
+  document.getElementById('playAgainBtn').addEventListener('click', startRun);
+  document.getElementById('backGalleryBtn').addEventListener('click', exitChallenge);
+}
+</script>
+</body>
+</html>
